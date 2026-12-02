@@ -121,72 +121,83 @@ const LEVELS = {
       'Introduction to Risk Management',
     ]],
   ],
+  // Level II follows the 2027 curriculum. Each module is [name, module items,
+  // practice questions] as listed in the CFA Institute learning platform, plus
+  // a fixed id number where the module list changed, so ticks on modules that
+  // kept their name carry over.
   2: [
-    ['l2-ethics', 'ETH', 'Ethical & Professional Standards', '10–15%', [
-      'Code of Ethics and Standards of Professional Conduct',
-      'Guidance for Standards I–VII',
-      'Application of the Code and Standards: Level II',
+    ['l2-ethics', 'ETH', 'Ethical and Professional Standards', '10–15%', [
+      ['Code of Ethics and Standards of Professional Conduct', 4, 10, 1],
+      ['Guidance for Standard I: Professionalism', 17, 20, 4],
+      ['Guidance for Standard II: Integrity of Capital Markets', 8, 17, 5],
+      ['Guidance for Standard III: Duties to Clients', 17, 34, 6],
+      ['Guidance for Standard IV: Duties to Employers', 11, 18, 7],
+      ['Guidance for Standard V: Investment Analysis, Recommendations, and Actions', 11, 17, 8],
+      ['Guidance for Standard VI: Conflicts of Interest', 10, 11, 9],
+      ['Guidance for Standard VII: Responsibilities as a CFA Institute Member or CFA Candidate', 7, 8, 10],
+      ['Application of the Code and Standards: Level II', 9, 0, 3],
+      ['Combined Ethics Practice Exercises', 1, 70, 11],
     ]],
     ['l2-quant', 'QM', 'Quantitative Methods', '5–10%', [
-      'Basics of Multiple Regression and Underlying Assumptions',
-      'Evaluating Regression Model Fit and Interpreting Model Results',
-      'Model Misspecification',
-      'Extensions of Multiple Regression',
-      'Time-Series Analysis',
-      'Machine Learning',
-      'Big Data Projects',
+      ['Basics of Multiple Regression and Underlying Assumptions', 5, 15],
+      ['Evaluating Regression Model Fit and Interpreting Model Results', 5, 26],
+      ['Model Misspecification', 7, 17],
+      ['Extensions of Multiple Regression', 4, 18],
+      ['Time-Series Analysis', 18, 95],
+      ['Machine Learning', 20, 31],
+      ['Big Data Projects', 15, 46],
+      ['Appendices A–E', 1, 0],
     ]],
     ['l2-econ', 'ECON', 'Economics', '5–10%', [
-      'Currency Exchange Rates: Understanding Equilibrium Value',
-      'Economic Growth',
-      'Economics of Regulation',
+      ['Currency Exchange Rates: Understanding Equilibrium Value', 17, 88],
+      ['Economic Growth', 17, 71],
     ]],
     ['l2-fsa', 'FSA', 'Financial Statement Analysis', '10–15%', [
-      'Intercorporate Investments',
-      'Employee Compensation: Post-Employment and Share-Based',
-      'Multinational Operations',
-      'Analysis of Financial Institutions',
-      'Evaluating Quality of Financial Reports',
-      'Integration of Financial Statement Analysis Techniques',
+      ['Intercorporate Investments', 13, 58],
+      ['Employee Compensation: Post-Employment and Share-Based', 8, 39],
+      ['Multinational Operations', 12, 87],
+      ['Analysis of Financial Institutions', 8, 56],
+      ['Evaluating Quality of Financial Reports', 21, 51],
+      ['Integration of Financial Statement Analysis Techniques', 16, 28],
     ]],
-    ['l2-corp', 'CORP', 'Corporate Issuers', '5–10%', [
-      'Analysis of Dividends and Share Repurchases',
-      'Environmental, Social, and Governance (ESG) Considerations in Investment Analysis',
-      'Cost of Capital: Advanced Topics',
-      'Corporate Restructuring',
+    ['l2-corp', 'CORP', 'Corporate Finance', '5–10%', [
+      ['Analysis of Dividends and Share Repurchases', 12, 69],
+      ['Environmental, Social, and Governance (ESG) Considerations in Investment Analysis', 7, 28],
+      ['Cost of Capital: Advanced Topics', 8, 27],
+      ['Corporate Restructuring', 9, 31],
     ]],
-    ['l2-equity', 'EQ', 'Equity Valuation', '10–15%', [
-      'Equity Valuation: Applications and Processes',
-      'Discounted Dividend Valuation',
-      'Free Cash Flow Valuation',
-      'Market-Based Valuation: Price and Enterprise Value Multiples',
-      'Residual Income Valuation',
-      'Private Company Valuation',
+    ['l2-equity', 'EQ', 'Equities', '10–15%', [
+      ['Equity Valuation: Applications and Processes', 11, 31],
+      ['Discounted Dividend Valuation', 12, 86],
+      ['Free Cash Flow Valuation', 16, 91],
+      ['Market-Based Valuation: Price and Enterprise Value Multiples', 15, 95],
+      ['Residual Income Valuation', 8, 84],
+      ['Private Company Valuation', 11, 50],
     ]],
     ['l2-fi', 'FI', 'Fixed Income', '10–15%', [
-      'The Term Structure and Interest Rate Dynamics',
-      'The Arbitrage-Free Valuation Framework',
-      'Valuation and Analysis of Bonds with Embedded Options',
-      'Credit Analysis Models',
-      'Credit Default Swaps',
+      ['The Term Structure and Interest Rate Dynamics', 11, 99],
+      ['The Arbitrage-Free Valuation Framework', 10, 61],
+      ['Valuation and Analysis of Bonds with Embedded Options', 13, 97],
+      ['Credit Analysis Models', 10, 76],
+      ['Credit Default Swaps', 8, 44],
     ]],
     ['l2-deriv', 'DER', 'Derivatives', '5–10%', [
-      'Pricing and Valuation of Forward Commitments',
-      'Valuation of Contingent Claims',
+      ['Pricing and Valuation of Forward Commitments', 9, 82],
+      ['Valuation of Contingent Claims', 21, 99],
     ]],
     ['l2-alts', 'ALT', 'Alternative Investments', '5–10%', [
-      'Introduction to Commodities and Commodity Derivatives',
-      'Overview of Types of Real Estate Investment',
-      'Investments in Real Estate through Publicly Traded Securities',
-      'Hedge Fund Strategies',
+      ['Introduction to Commodities and Commodity Derivatives', 13, 66],
+      ['Overview of Types of Real Estate Investment', 7, 21],
+      ['Investments in Real Estate through Publicly Traded Securities', 7, 37],
+      ['Hedge Fund Strategies', 18, 66],
     ]],
-    ['l2-pm', 'PM', 'Portfolio Management', '10–15%', [
-      'Economics and Investment Markets',
-      'Analysis of Active Portfolio Management',
-      'Exchange-Traded Funds: Mechanics and Applications',
-      'Using Multifactor Models',
-      'Measuring and Managing Market Risk',
-      'Backtesting and Simulation',
+    ['l2-pm', 'PM', 'Portfolio Construction', '10–15%', [
+      ['Economics and Investment Markets', 26, 67],
+      ['Analysis of Active Portfolio Management', 11, 69],
+      ['Exchange-Traded Funds: Mechanics and Applications', 7, 42],
+      ['Using Multifactor Models', 11, 64],
+      ['Measuring and Managing Market Risk', 14, 72],
+      ['Backtesting and Simulation', 10, 37],
     ]],
   ],
   3: [
@@ -259,9 +270,31 @@ export function defaultTopics() {
   return Object.entries(LEVELS).flatMap(([level, topics]) =>
     topics.map(([id, ticker, name, weight, modules, pathway], i) => ({
       id, ticker, name, weight, level: Number(level), pathway: pathway || '', o: Number(level) * 100 + i, u: 0,
-      items: modules.map((m, j) => ({ id: `${id}-${j + 1}`, name: m, o: j, done: false, doneAt: null, u: 0 })),
+      items: modules.map((m, j) => ({ id: `${id}-${moduleNo(m, j)}`, name: Array.isArray(m) ? m[0] : m, o: j, done: false, doneAt: null, u: 0 })),
     })));
 }
+
+const moduleNo = (m, j) => (Array.isArray(m) && m[3]) || j + 1;
+
+// Module items and practice questions per default module, by item id.
+const META = new Map(Object.values(LEVELS).flat().flatMap(([id, , , , modules]) =>
+  modules.filter(Array.isArray).map((m, j) => [`${id}-${moduleNo(m, j)}`, { parts: m[1], questions: m[2] }])));
+export const moduleMeta = (itemId) => META.get(itemId) || null;
+
+// The 2027 Level II update: topic names that changed, and modules that left
+// the default list. Applied once per account (see migrateCurriculum in app.js).
+export const L2_2027 = {
+  renamed: {
+    'l2-ethics': 'Ethical & Professional Standards',
+    'l2-corp': 'Corporate Issuers',
+    'l2-equity': 'Equity Valuation',
+    'l2-pm': 'Portfolio Management',
+  },
+  retired: {
+    'l2-ethics-2': 'Guidance for Standards I–VII',
+    'l2-econ-3': 'Economics of Regulation',
+  },
+};
 
 export const MILESTONES = [
   [10, 'DOUBLE DIGITS. $CFA LISTS ON THE EXCHANGE.'],

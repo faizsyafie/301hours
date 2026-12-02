@@ -38,7 +38,7 @@ It's free to host yourself on Vercel, syncs across your devices, works for Level
 
 ### Revise and practise
 
-- **Topics**: the curriculum for each level as a checklist. Rename, re-ticker, add or delist anything to match your curriculum year. The Level II and III module lists follow the recent curriculum structure; check them against yours.
+- **Topics**: the curriculum for each level as a checklist. Rename, re-ticker, add or delist anything to match your curriculum year. Level II matches the 2027 curriculum in the CFA Institute learning platform: each module shows its module items as a counter you tick up (`3/12`, and the module closes itself when you reach the end) and the practice questions you've answered out of its total (`Q 40/58`), from Earnings reports and block wrap-ups tagged with that module. The Level I and III module lists follow the recent curriculum structure; check them against yours.
 - **Revision schedule**: ticked modules come back for review after 1, 7 and 30 days ("maturing" on the dashboard).
 - **Flashcards**: your own cards per topic (Topics → FLASHCARDS; add one by one or paste `front | back` lines). They appear during breaks and in focus mode, using a Leitner box system (GOT IT = seen less often, AGAIN = back to box 1).
 - **Break gate** (optional, Setup → Flashcards → GATE THE BREAK): the break unlocks only after you answer 1–5 cards (or get them right, in strict mode). It runs after the wrap-up, the break clock waits until you're done, and skipping is allowed but shows in the 10-K.

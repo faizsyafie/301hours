@@ -307,6 +307,14 @@ table.watch, table.tape { width: 100%; border-collapse: collapse; font-size: 0.8
 .modules li.done .check span:last-child { color: var(--muted); text-decoration: line-through; text-decoration-color: var(--line-2); }
 .modules li.done .muted { color: var(--green); font-size: 0.72rem; letter-spacing: 0.06em; }
 .modules .actions { display: flex; opacity: 0.3; transition: opacity 0.15s; }
+.modules .parts { display: inline-flex; align-items: center; gap: 2px; font-size: 0.75rem; color: var(--dim); white-space: nowrap; }
+.modules .parts .num { min-width: 42px; text-align: center; }
+.modules li.done .parts .num { color: var(--green); }
+.modules li > .muted.small:empty { display: none; }
+.modules .qs { font-size: 0.72rem; color: var(--muted); min-width: 64px; white-space: nowrap; }
+.topic-meta { margin: 0; padding: 8px 14px; border-top: 1px solid var(--line); letter-spacing: 0.04em; }
+.topic-meta b { color: var(--text); font-weight: 600; }
+.topic-meta + .modules { border-top: 0; }
 .modules li:hover .actions, .modules li:focus-within .actions { opacity: 1; }
 .add-item { padding: 10px 14px 0; }
 .add-item input, .add-topic input { flex: 1; }
@@ -405,6 +413,9 @@ dialog::backdrop { background: rgba(0, 0, 0, 0.7); }
   .topic > summary { grid-template-columns: 48px minmax(0, 1fr) 46px; }
   .topic .wgt, .topic .meter, .topic .hrs { display: none; }
   .modules .actions { opacity: 1; }
+  .modules li { flex-wrap: wrap; row-gap: 0; padding-bottom: 4px; }
+  .modules li .check { flex-basis: 100%; margin-bottom: 0; }
+  .modules .actions { margin-left: auto; }
   .controls .btn.primary { min-width: 0; flex: 1; }
   .topbar-right { gap: 6px; }
   .sync { padding: 3px 6px; font-size: 0.68rem; }

@@ -1,7 +1,7 @@
 import { store, save, subscribe } from './store.js';
 import { setTopic } from './timer.js';
 import { stats, currentLevel, tickerOf } from './model.js';
-import { PATHWAYS } from './curriculum.js';
+import { PATHWAYS, moduleMeta } from './curriculum.js';
 import { analystRatings } from './ratings.js';
 import { revOf, onDoneChange, STAGE_LABEL, act as reviewAct } from './reviews.js';
 import { cardsFor, openCardManager } from './cards.js';
@@ -41,6 +41,37 @@ function showNotes(title, list) {
   panel(title, `<ul class="notes-list">${list.map((s) => `
     <li><div class="muted small">${shortDate(s.start).toUpperCase()} · ${Math.round(s.sec / 60)} MIN${s.focus ? ` · FOCUS ${'●'.repeat(s.focus)}${'○'.repeat(5 - s.focus)}` : ''}${s.itemId && title.startsWith('NOTES ·') ? ` · ${esc(items.find((i) => i.id === s.itemId)?.name || '')}` : ''}</div>
     <div>${esc(s.note || '—')}</div></li>`).join('')}</ul>`);
+}
+
+// Module items done (from the learning platform's "x / y Module Items").
+function partsDone(item, meta) {
+  return item.done ? meta.parts : Math.min(item.parts || 0, meta.parts - 1);
+}
+
+// Practice questions answered, from Earnings reports and block wrap-ups.
+function answered(filter) {
+  return (store.doc.scores || []).filter((r) => !r.deleted && filter(r)).reduce((a, r) => a + (r.total || 0), 0);
+}
+
+function topicMeta(topic) {
+  const items = topic.items.filter((i) => !i.deleted).map((i) => [i, moduleMeta(i.id)]).filter(([, m]) => m);
+  if (!items.length) return '';
+  const parts = items.reduce((a, [, m]) => a + m.parts, 0);
+  const done = items.reduce((a, [i, m]) => a + partsDone(i, m), 0);
+  const qs = items.reduce((a, [, m]) => a + m.questions, 0);
+  const qa = answered((r) => r.topicId === topic.id);
+  return `<p class="topic-meta muted small">MODULE ITEMS <b>${done}/${parts}</b> · QUESTIONS ANSWERED <b>${qa}/${qs}</b></p>`;
+}
+
+function moduleProgress(topic, item) {
+  const meta = moduleMeta(item.id);
+  if (!meta) return '';
+  const pd = partsDone(item, meta);
+  const qa = answered((r) => r.itemId === item.id);
+  return `<span class="parts" title="Module items done">
+      <button type="button" class="icon" data-act="part-dec" title="One item less" ${pd <= 0 ? 'disabled' : ''}>−</button><span class="num">${pd}/${meta.parts}</span><button type="button" class="icon" data-act="part-inc" title="One more item done" ${pd >= meta.parts ? 'disabled' : ''}>+</button>
+    </span>
+    <span class="qs num" title="Practice questions answered for this module (log them in Earnings or the block wrap-up)">${meta.questions ? `Q ${qa}/${meta.questions}` : ''}</span>`;
 }
 
 function revBadge(topic, item) {
@@ -155,6 +186,7 @@ export function renderTopics(root, params) {
               <span class="meter"><span style="width:${n ? (d / n) * 100 : 0}%"></span></span>
               <span class="num cnt">${d}/${n}</span>
             </summary>
+            ${topicMeta(topic)}
             <ul class="modules">
               ${topic.items.filter((i) => !i.deleted).map((i, idx) => `
                 <li data-item="${esc(i.id)}" class="${i.done ? 'done' : ''}">
@@ -162,6 +194,7 @@ export function renderTopics(root, params) {
                   <span class="muted small">${i.done && i.doneAt ? `CLOSED ${shortDate(i.doneAt).toUpperCase()}` : ''}</span>
                   ${revBadge(topic, i)}
                   ${notesFor(topic.id, i.id).length ? `<button type="button" class="rev" data-act="notes-item" title="Your wrap-up notes for this module">✎ ${notesFor(topic.id, i.id).length}</button>` : ''}
+                  ${moduleProgress(topic, i)}
                   <span class="actions">
                     <button type="button" class="icon" data-act="study-item" title="Study this module">▶</button>
                     <button type="button" class="icon" data-act="rename-item" title="Rename">✎</button>
@@ -235,6 +268,8 @@ export function renderTopics(root, params) {
     const item = topic.items.find((i) => i.id === li.dataset.item);
     item.done = e.target.checked;
     item.doneAt = item.done ? Date.now() : null;
+    const meta = moduleMeta(item.id);
+    if (meta && item.done) item.parts = meta.parts;
     onDoneChange(item);
     touch(item);
     save();
@@ -296,6 +331,20 @@ export function renderTopics(root, params) {
     const li = btn.closest('li[data-item]');
     const item = li && topic.items.find((i) => i.id === li.dataset.item);
 
+    if (act === 'part-inc' || act === 'part-dec') {
+      const meta = moduleMeta(item.id);
+      const n = Math.max(0, Math.min(meta.parts, partsDone(item, meta) + (act === 'part-inc' ? 1 : -1)));
+      item.parts = n;
+      const done = n === meta.parts;
+      if (done !== !!item.done) {
+        item.done = done;
+        item.doneAt = done ? Date.now() : null;
+        onDoneChange(item);
+      }
+      touch(item);
+      save();
+      return draw();
+    }
     if (act === 'cards-topic') return openCardManager(topic, ask);
     if (act === 'notes-item') return showNotes(`NOTES · ${item.name.toUpperCase()}`.slice(0, 60), notesFor(topic.id, item.id));
     if (act === 'notes-topic') return showNotes(`NOTES · ${topic.name.toUpperCase()}`, notesFor(topic.id));

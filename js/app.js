@@ -8,6 +8,7 @@ import { renderSettings } from './settings.js';
 import { renderScores } from './scores.js';
 import { stats, currentLevel } from './model.js';
 import { creditRating, gradeRank, weakest } from './ratings.js';
+import { defaultTopics, L2_2027 } from './curriculum.js';
 import { announceWeekly } from './report.js';
 import { play } from './sounds.js';
 import { showAbout } from './about.js';
@@ -226,6 +227,35 @@ document.addEventListener('keydown', (e) => {
   else if ((e.key === '6' || e.key === '?') && !document.querySelector('dialog[open]')) showAbout();
 });
 
+// ---------- Curriculum updates ----------
+// Brings an existing account's Level II topics in line with the 2027 module
+// list: new modules arrive with the defaults on load; this renames topics you
+// never renamed, retires old default modules you never ticked, and puts the
+// modules in the new order. Runs once per account (the flag syncs).
+function migrateCurriculum() {
+  const s = store.doc.settings;
+  if (s.curriculum === 'l2-2027') return;
+  const now = Date.now();
+  const defaults = new Map(defaultTopics().filter((t) => t.level === 2).map((t) => [t.id, t]));
+  for (const t of store.doc.topics) {
+    const d = defaults.get(t.id);
+    if (!d) continue;
+    if (t.name === L2_2027.renamed[t.id]) { t.name = d.name; t.u = now; }
+    for (const item of t.items) {
+      const def = d.items.find((x) => x.id === item.id);
+      if (def && item.o !== def.o) { item.o = def.o; item.u = now; }
+      if (L2_2027.retired[item.id] === item.name && !item.deleted) {
+        if (item.done) item.o = 99; else item.deleted = true;
+        item.u = now;
+      }
+    }
+    t.items.sort((a, b) => (a.o ?? 0) - (b.o ?? 0));
+  }
+  s.curriculum = 'l2-2027';
+  s.u = now;
+  save();
+}
+
 let lastStatus = null;
 let lastStamp = 0;
 let lastLevel = 0;
@@ -245,6 +275,7 @@ subscribe(() => {
     route();
   }
   lastStamp = store.doc.updatedAt;
+  if (dataReady) migrateCurriculum();
   updateTape();
   checkMilestones();
   checkCredit();
