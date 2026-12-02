@@ -2,6 +2,7 @@ import { store } from './store.js';
 import { stats, hourStamps, examCountdown, currentLevel, tickerOf, levelScores, accuracy, DAY } from './model.js';
 import { MILESTONES } from './curriculum.js';
 import { analystRatings, topPick, ratingMinHours, creditRating } from './ratings.js';
+import { nowInOrder } from './order.js';
 import { panel } from './dialog.js';
 import { showReport, weekReport } from './report.js';
 import { setTopic } from './timer.js';
@@ -70,6 +71,11 @@ export function showCredit() {
 }
 
 function pickLine(st) {
+  const now = nowInOrder();
+  if (now) {
+    const hrs = now.step ? `${(now.sec / 3600).toFixed(1)}/${now.step.hours[0]}–${now.step.hours[1]}H` : `${(now.sec / 3600).toFixed(1)}H`;
+    return `<a class="top-pick" href="#/study" data-pick="${esc(now.id)}" title="Study ${esc(now.topic.name)} next">STUDY ORDER ${now.n}/${now.of} <b>${esc(now.ticker)}</b>${now.late ? ' <span class="ob late">LATE</span>' : ''} <span class="muted">${now.done}/${now.total} modules · ${hrs}</span></a>`;
+  }
   const ratings = analystRatings(st.topics);
   const pick = topPick(st.topics, ratings);
   if (!pick) return '';

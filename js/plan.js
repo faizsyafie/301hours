@@ -72,7 +72,7 @@ export function planPanel() {
   const topics = levelTopics();
   return `
     <div class="phead"><span>STUDY PLAN · ORDER BOOK</span><span class="muted">${list.length ? `${list.length} BLOCK${list.length === 1 ? '' : 'S'} QUEUED` : 'EMPTY'}</span></div>
-    <div class="row plan-auto"><button type="button" class="btn small primary" data-plan="auto" title="Build today's plan from reviews due, underweight topics and low accuracy">⚡ AUTO-PLAN TODAY</button></div>
+    <div class="row plan-auto"><button type="button" class="btn small primary" data-plan="auto" title="Build today's plan from reviews due and your study order (or, with no order, underweight topics and low accuracy)">⚡ AUTO-PLAN TODAY</button></div>
     ${list.length ? `<ol class="plan">${rows}</ol>` : '<p class="note">Queue blocks, or let AUTO-PLAN pick them. Each block loads the next.</p>'}
     <div class="plan-add">
       <select name="planTopic"><option value="">GEN · General study</option>${topics.map((t) => `<option value="${esc(t.id)}">${esc(tickerOf(t))} · ${esc(t.name)}</option>`).join('')}</select>
@@ -121,7 +121,8 @@ export function wirePlan(el, redraw) {
 
 // ---------- Auto-plan ----------
 // Builds today's plan from what needs attention most: reviews due first, then
-// topics that are underweight against the exam or below your score target.
+// your study order if you follow one, otherwise topics that are underweight
+// against the exam or below your score target.
 // Each entry carries a short reason.
 export async function buildAutoPlan() {
   const [{ schedule }, { analystRatings }, { stats, levelScores, accuracy }, { todayTarget }] = await Promise.all([
@@ -144,7 +145,30 @@ export async function buildAutoPlan() {
     out.push({ id: uid(), topicId, itemId: rows[0].item.id, why: `${rows.length} review${rows.length === 1 ? '' : 's'} due` });
   }
 
-  // 2. Score each topic: underweight gap + accuracy shortfall (+ a little for unfinished modules).
+  // 2. Following a study order: the topic you're on, module by module (two
+  // blocks each), spilling into the next topic. With the Level II guide, Ethics
+  // also gets one block a day ("little and often") until it's your turn.
+  const { studyOrder } = await import('./order.js');
+  const order = studyOrder();
+  if (order?.now) {
+    const ethics = order.guide && order.rows.find((r) => r.id.endsWith('-ethics') && r.status !== 'done' && r.status !== 'now');
+    if (ethics && out.length < blocks) {
+      const next = ethics.topic.items.find((i) => !i.deleted && !i.done);
+      out.push({ id: uid(), topicId: ethics.id, itemId: next?.id || '', why: 'ethics · little and often' });
+    }
+    for (const r of order.rows.filter((x) => x.status !== 'done' && x !== ethics)) {
+      const left = r.topic.items.filter((i) => !i.deleted && !i.done);
+      for (const item of left.length ? left : [null]) {
+        for (let k = 0; k < 2 && out.length < blocks; k++) {
+          out.push({ id: uid(), topicId: r.id, itemId: item?.id || '', why: `study order ${r.n}/${order.rows.length}${r.late ? ' · late' : ''}` });
+        }
+      }
+      if (out.length >= blocks) break;
+    }
+    return out;
+  }
+
+  // 3. Score each topic: underweight gap + accuracy shortfall (+ a little for unfinished modules).
   const scored = st.topics.map((t) => {
     const r = ratings.get(t.topic.id);
     const acc = accuracy(reports.filter((x) => x.topicId === t.topic.id));
@@ -160,7 +184,7 @@ export async function buildAutoPlan() {
     return { t, score: under * 2 + weak * 3 + left * 0.5 + (st.total ? 0 : weight * 3), why: why.join(' · ') || 'keep it moving' };
   }).filter((x) => x.t.total > x.t.done || x.why !== 'keep it moving').sort((a, b) => b.score - a.score);
 
-  // 3. Fill the remaining blocks, at most two per topic, on the next unfinished module.
+  // 4. Fill the remaining blocks, at most two per topic, on the next unfinished module.
   const used = new Map();
   for (let pass = 0; pass < 2 && out.length < blocks; pass++) {
     for (const x of scored) {

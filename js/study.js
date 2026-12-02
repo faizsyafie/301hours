@@ -8,6 +8,7 @@ import { ambient, MODES, setMode, setVolume, preview } from './ambient.js';
 import { presence, onPresence, startCamera, stopCamera, isPresent, video } from './presence.js';
 import { levelTopics, currentLevel, sessionLevel, tickerOf, stats } from './model.js';
 import { analystRatings, topPick } from './ratings.js';
+import { nowInOrder } from './order.js';
 import { $, esc, clock, duration, uid, dayKey, startOfDay } from './util.js';
 
 const PHASES = { study: 'STUDY', short: 'BREAK', long: 'LONG BREAK' };
@@ -188,12 +189,23 @@ export function renderStudy(root) {
   drawPlan();
   wirePlan(planEl, drawPlan);
 
-  // Analyst pick: the most underweight topic, one click to study it.
+  // Next topic in your study order, or (order off) the analyst pick: the most
+  // underweight topic. One click to study it.
   const showPick = () => {
+    const row = $('.pick-row', root);
+    const now = nowInOrder();
+    if (now) {
+      if (now.id === timer.topicId || timer.phase !== 'study') { row.innerHTML = ''; return; }
+      row.innerHTML = `<span class="muted">STUDY ORDER ${now.n}/${now.of}</span> <b class="tk">${esc(now.ticker)}</b>${now.late ? ' <span class="ob late">LATE</span>' : ''} <span class="muted">${esc(now.topic.name)}</span> <button type="button" class="btn small" data-act="use-pick">STUDY ${esc(now.ticker)}</button>`;
+      $('[data-act="use-pick"]', row).addEventListener('click', () => {
+        topicSel.value = now.id;
+        topicSel.dispatchEvent(new Event('change'));
+      });
+      return;
+    }
     const st = stats();
     const ratings = analystRatings(st.topics);
     const pick = topPick(st.topics, ratings);
-    const row = $('.pick-row', root);
     if (!pick || pick.topic.id === timer.topicId || timer.phase !== 'study') { row.innerHTML = ''; return; }
     row.innerHTML = `<span class="muted">ANALYST PICK</span> <b class="tk">${esc(pick.ticker)}</b> <span class="rating buy">▲ BUY</span> <span class="muted">underweight vs the exam</span> <button type="button" class="btn small" data-act="use-pick">STUDY ${esc(pick.ticker)}</button>`;
     $('[data-act="use-pick"]', row).addEventListener('click', () => {

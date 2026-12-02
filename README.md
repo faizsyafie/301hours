@@ -29,6 +29,7 @@ It's free to host yourself on Vercel, syncs across your devices, works for Level
 - **Phone check**: with the camera on, a phone in frame halts the study clock ("PHONE IN HAND"), and pickups are counted. Switch it off on the Study page or in Setup.
 - **Focus mode** (`F`): a full-screen countdown with the desk-cam light and today's target; the screen is kept awake while the timer runs.
 - **End-of-block wrap-up**: after each block, optionally rate your focus (1–5), note what you covered, tie it to a module (finishing it is optional) and log practice questions. Turn the whole thing or individual questions off in Setup. Notes show per module on Topics.
+- **Study order** (Topics page): the order to work through your topics. For Level II it follows [300hours.com's recommended order](https://300hours.com/cfa-level-2-study-order/) (FSA → Fixed Income → Quant → Equity → PM → Derivatives → Alternatives → Corporate Issuers → Economics → Ethics), with suggested hours, the reason for each step and the 26-week timeline fitted to your exam date (late steps are flagged). You can switch to curriculum order, set your own (CUSTOM), or turn it off; Levels I and III start with it off. A topic is done once all its modules are ticked. The dashboard, the Study page and auto-plan then point at the next topic in the order instead of the analyst pick, and with the Level II guide, auto-plan adds a daily Ethics block ("little and often").
 - **Study plan**: queue blocks by topic/module on the Study page; each new block loads the next one and finished blocks tick off.
 - **Auto-plan today**: one button on the Study page builds today's plan from reviews due, topics underweight against the exam and topics below your score target, with the reason for each block.
 - **Rest days** (Setup → Goals): weekdays and specific dates off. They never break your streak or lower your credit rating, and the daily pace only counts study days.
@@ -86,6 +87,7 @@ js/study.js       study page (timer + camera UI)
 js/timer.js       Pomodoro state machine
 js/presence.js    webcam + person detection
 js/topics.js      curriculum checklist
+js/order.js       study order (Level II guide from 300hours.com, curriculum or custom)
 js/settings.js    settings, sync, backup
 js/store.js       local storage + sync with /api/data
 js/curriculum.js  default CFA Level I-III topics, milestones and settings
