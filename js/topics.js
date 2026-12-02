@@ -7,8 +7,10 @@ import { revOf, onDoneChange, STAGE_LABEL, act as reviewAct } from './reviews.js
 import { cardsFor, openCardManager } from './cards.js';
 import { esc, uid, hours, shortDate } from './util.js';
 import { ask, confirmBox, panel } from './dialog.js';
+import { studyOrder, setOrderMode, moveInOrder, setPlanStart, GUIDES, MODES } from './order.js';
 
 const OPEN_KEY = '301hours:openTopics';
+const ORDER_KEY = '301hours:orderOpen';
 const ROMAN = { 1: 'I', 2: 'II', 3: 'III' };
 
 function openSet() {
@@ -51,6 +53,69 @@ function revBadge(topic, item) {
   return `<span class="rev" title="Next review">${STAGE_LABEL[rev.stage]} REVIEW ${shortDate(rev.due).toUpperCase()}</span>`;
 }
 
+const fmtDay = (ts) => new Date(ts).toLocaleDateString(undefined, { day: 'numeric', month: 'short' }).toUpperCase();
+const range = ([a, b]) => (a === b ? `${a}` : `${a}–${b}`);
+const iso = (ts) => { const d = new Date(ts); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+
+function orderOpen() {
+  try { return localStorage.getItem(ORDER_KEY) !== '0'; } catch { return true; }
+}
+
+// The study order roadmap at the top of the Topics page.
+function orderPanel(level, order) {
+  const modes = Object.entries(MODES).filter(([k]) => k !== 'guide' || GUIDES[level]);
+  const seg = `<div class="seg order-modes" role="group" aria-label="Study order">${modes.map(([k, v]) => `<button type="button" data-order-mode="${k}" aria-selected="${(order?.mode || 'off') === k}">${k === 'guide' ? `${v} · ${GUIDES[level].name}` : v}</button>`).join('')}</div>`;
+  if (!order) {
+    return `<details class="panel order" ${orderOpen() ? 'open' : ''}><summary class="phead"><span>STUDY ORDER</span><span class="muted">OFF</span></summary>
+      ${seg}<p class="note">No study order. The dashboard and Study page suggest the most underweight topic instead.</p></details>`;
+  }
+  const { rows, guide, timeline, mocks, mode } = order;
+  const done = rows.filter((r) => r.status === 'done').length;
+  const when = (r, step) => {
+    if (!step) return '';
+    const wk = `WK ${range(step.weeks)}`;
+    if (!timeline) return wk;
+    return `${fmtDay(r.from)} → ${fmtDay(r.due)}`;
+  };
+  const badge = (r) => (r.status === 'done' ? '<span class="ob done">✓ DONE</span>'
+    : r.late ? `<span class="ob late">${r.status === 'now' ? 'NOW · ' : ''}LATE</span>`
+    : r.status === 'now' ? '<span class="ob now">● NOW</span>'
+    : r.status === 'next' ? '<span class="ob next">NEXT</span>' : '<span class="ob none"></span>');
+  const list = rows.map((r, i) => `
+    <li class="${r.status}${r.late ? ' late' : ''}" data-topic="${esc(r.id)}">
+      <span class="on">${String(r.n).padStart(2, '0')}</span>
+      <span class="tk">${esc(r.ticker)}</span>
+      <span class="oname"><span class="ot">${esc(r.topic.name)}</span>${r.step ? `<span class="owhy">${esc(r.step.why)}</span>` : ''}</span>
+      <span class="ohrs num" title="Hours logged${r.step ? ' / suggested' : ''}">${hours(r.sec, 1)}${r.step ? `<span class="muted">/${range(r.step.hours)}H</span>` : 'H'}</span>
+      <span class="omods num" title="Modules ticked">${r.done}/${r.total}</span>
+      <span class="owhen muted">${when(r, r.step)}</span>
+      ${badge(r)}
+      <span class="oact">
+        ${mode === 'custom' ? `<button type="button" class="icon" data-order-move="-1" title="Move up" ${i === 0 ? 'disabled' : ''}>↑</button><button type="button" class="icon" data-order-move="1" title="Move down" ${i === rows.length - 1 ? 'disabled' : ''}>↓</button>` : ''}
+        <button type="button" class="icon" data-order-study title="Study this">▶</button>
+      </span>
+    </li>`).join('');
+  const mockRow = mocks ? `
+    <li class="mocks">
+      <span class="on">+</span><span class="tk">MOCK</span>
+      <span class="oname"><span class="ot">Mock exams &amp; review</span><span class="owhy">${esc(mocks.why)}</span></span>
+      <span class="ohrs num"><span class="muted">${range(mocks.hours)}H</span></span><span class="omods"></span>
+      <span class="owhen muted">${timeline ? `${fmtDay(mocks.from)} → EXAM` : `WK ${range(mocks.weeks)}`}</span>
+      <a class="ob link" href="#/earnings">LOG MOCKS</a><span class="oact"></span>
+    </li>` : '';
+  const foot = guide
+    ? `<p class="note small">Order, hours and timeline from <a href="${guide.url}" target="_blank" rel="noopener">${esc(guide.source)} ↗</a>. ${timeline
+      ? `The ${guide.weeks}-week plan is fitted to your ${timeline.weeks} weeks to the exam, starting <label class="inline">PLAN START <input type="date" name="orderStart" value="${iso(timeline.start)}"></label>`
+      : 'Set your <a href="#/settings">exam date</a> to put dates on each step.'}</p>`
+    : `<p class="note small">${mode === 'custom' ? 'Use ↑ ↓ to set your own order.' : 'The curriculum\'s topic order. Pick CUSTOM to rearrange it.'}</p>`;
+  return `<details class="panel order" ${orderOpen() ? 'open' : ''}>
+    <summary class="phead"><span>STUDY ORDER</span><span class="muted">${done}/${rows.length} TOPICS DONE${order.now ? ` · NOW ${esc(order.now.ticker)}` : ''}</span></summary>
+    ${seg}
+    <ol class="order-list">${list}${mockRow}</ol>
+    ${foot}
+  </details>`;
+}
+
 export function renderTopics(root, params) {
   const open = openSet();
   if (params.get('open')) { open.add(params.get('open')); rememberOpen(open); }
@@ -62,6 +127,9 @@ export function renderTopics(root, params) {
     const total = st.topics.reduce((a, t) => a + t.total, 0);
     const pathway = store.doc.settings.pathway;
     const ratings = analystRatings(st.topics);
+    const order = studyOrder(level);
+    const pos = new Map(order ? order.rows.map((r) => [r.id, r.n]) : []);
+    const rowsInOrder = order ? st.topics.slice().sort((a, b) => pos.get(a.topic.id) - pos.get(b.topic.id)) : st.topics;
 
     root.innerHTML = `
       <div class="page-head">
@@ -75,12 +143,13 @@ export function renderTopics(root, params) {
           <button type="button" class="btn" data-act="collapse">COLLAPSE ALL</button>
         </div>
       </div>
+      ${orderPanel(level, order)}
       <div class="topics">
-        ${st.topics.map(({ topic, ticker, sec, done: d, total: n }) => `
+        ${rowsInOrder.map(({ topic, ticker, sec, done: d, total: n }) => `
           <details class="topic panel" data-id="${esc(topic.id)}" ${open.has(topic.id) ? 'open' : ''}>
             <summary>
               <span class="tk">${esc(ticker)}</span>
-              <span class="name">${esc(topic.name)}</span>
+              <span class="name">${pos.size ? `<span class="tnum" title="Step in your study order">${String(pos.get(topic.id)).padStart(2, '0')}</span>` : ''}${esc(topic.name)}</span>
               <span class="muted wgt">${esc(topic.weight || '')} <span class="rating ${ratings.get(topic.id).cls}">${ratings.get(topic.id).icon} ${ratings.get(topic.id).short}</span></span>
               <span class="num hrs">${hours(sec, 2)}H</span>
               <span class="meter"><span style="width:${n ? (d / n) * 100 : 0}%"></span></span>
@@ -139,6 +208,10 @@ export function renderTopics(root, params) {
   });
 
   root.addEventListener('toggle', (e) => {
+    if (e.target.matches?.('details.order')) {
+      try { localStorage.setItem(ORDER_KEY, e.target.open ? '1' : '0'); } catch { /* ignore */ }
+      return;
+    }
     const det = e.target.closest?.('details.topic');
     if (!det) return;
     if (det.open) open.add(det.dataset.id); else open.delete(det.dataset.id);
@@ -146,6 +219,10 @@ export function renderTopics(root, params) {
   }, true);
 
   root.addEventListener('change', (e) => {
+    if (e.target.name === 'orderStart') {
+      setPlanStart(e.target.value);
+      return draw();
+    }
     if (e.target.name === 'pathway') {
       store.doc.settings.pathway = e.target.value;
       touch(store.doc.settings);
@@ -191,6 +268,15 @@ export function renderTopics(root, params) {
       const [topicId, itemId] = rv.dataset.review.split('|');
       reviewAct('reviewed', topicId, itemId);
       return draw();
+    }
+    const om = e.target.closest('[data-order-mode]');
+    if (om) { setOrderMode(om.dataset.orderMode); return draw(); }
+    const mv = e.target.closest('[data-order-move]');
+    if (mv) { moveInOrder(mv.closest('li').dataset.topic, Number(mv.dataset.orderMove)); return draw(); }
+    if (e.target.closest('[data-order-study]')) {
+      setTopic(e.target.closest('li').dataset.topic, '');
+      location.hash = '#/study';
+      return;
     }
     const btn = e.target.closest('[data-act]');
     if (!btn) return;
