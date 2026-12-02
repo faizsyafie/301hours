@@ -117,7 +117,7 @@ function apply(block, a) {
   }
   if (a.total) {
     store.doc.scores ||= [];
-    store.doc.scores.push({ id: uid(), level: s?.level || store.doc.settings.level || 1, kind: 'qbank', topicId: block.topicId || '', date: now, correct: a.correct, total: a.total, note: 'From block wrap-up', u: now });
+    store.doc.scores.push({ id: uid(), level: s?.level || store.doc.settings.level || 1, kind: 'qbank', topicId: block.topicId || '', itemId: (a.itemId ?? block.itemId) || '', date: now, correct: a.correct, total: a.total, note: 'From block wrap-up', u: now });
   }
   save({ immediate: true });
 }

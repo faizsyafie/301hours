@@ -17,6 +17,11 @@ function verdict(p) {
     : `<span class="rating miss">▼ MISS ${Math.abs(d).toFixed(1)}</span>`;
 }
 
+function itemOptions(topicId, selected) {
+  const t = store.doc.topics.find((x) => x.id === topicId);
+  return '<option value="">— whole topic —</option>' + (t ? t.items.filter((i) => !i.deleted).map((i) => `<option value="${esc(i.id)}" ${i.id === selected ? 'selected' : ''}>${esc(i.name)}</option>`).join('') : '');
+}
+
 function topicOptions(selected) {
   return `<option value="">ALL · Mixed / all topics</option>` + levelTopics().map((t) => `<option value="${esc(t.id)}" ${t.id === selected ? 'selected' : ''}>${esc(tickerOf(t))} · ${esc(t.name)}</option>`).join('');
 }
@@ -41,7 +46,7 @@ function mockChart(mocks) {
 }
 
 export function renderScores(root) {
-  let form = { kind: 'qbank', topicId: '', date: dayKey(Date.now()) };
+  let form = { kind: 'qbank', topicId: '', itemId: '', date: dayKey(Date.now()) };
 
   function draw() {
     const level = currentLevel();
@@ -94,6 +99,7 @@ export function renderScores(root) {
             <div class="fields">
               <label>TYPE<select name="kind"><option value="qbank" ${form.kind === 'qbank' ? 'selected' : ''}>QBANK · question set</option><option value="mock" ${form.kind === 'mock' ? 'selected' : ''}>MOCK · mock exam</option></select></label>
               <label>TOPIC<select name="topicId">${topicOptions(form.topicId)}</select></label>
+              <label>MODULE<select name="itemId" ${form.topicId ? '' : 'disabled'}>${itemOptions(form.topicId, form.itemId)}</select></label>
               <label>DATE<input type="date" name="date" value="${form.date}" max="${dayKey(Date.now())}" required></label>
               <label>CORRECT<input type="number" name="correct" min="0" step="1" required inputmode="numeric"></label>
               <label>OUT OF<input type="number" name="total" min="1" step="1" required inputmode="numeric"></label>
@@ -140,15 +146,19 @@ export function renderScores(root) {
       $('.preview', f).innerHTML = t > 0 && c >= 0 && c <= t ? `${((c / t) * 100).toFixed(1)}% → ${verdict((c / t) * 100)}` : c > t && t ? '<span class="down">Correct can\'t exceed the total.</span>' : '';
     };
     f.addEventListener('input', preview);
+    f.topicId.addEventListener('change', () => {
+      f.itemId.innerHTML = itemOptions(f.topicId.value, '');
+      f.itemId.disabled = !f.topicId.value;
+    });
     f.addEventListener('submit', (e) => {
       e.preventDefault();
       const correct = Number(f.correct.value), total = Number(f.total.value);
       if (!(total > 0) || correct < 0 || correct > total) return preview();
-      form = { kind: f.kind.value, topicId: f.topicId.value, date: f.date.value };
+      form = { kind: f.kind.value, topicId: f.topicId.value, itemId: f.itemId.value, date: f.date.value };
       const now = Date.now();
       store.doc.scores ||= [];
       store.doc.scores.push({
-        id: uid(), level, kind: form.kind, topicId: form.topicId,
+        id: uid(), level, kind: form.kind, topicId: form.topicId, itemId: form.topicId ? form.itemId : '',
         date: new Date(form.date + 'T12:00').getTime(), correct, total, note: f.note.value.trim(), u: now,
       });
       save({ immediate: true });
